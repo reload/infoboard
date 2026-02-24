@@ -1,0 +1,7 @@
+[Unit]
+Description=Shutdown the system at scheduled time
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/systemctl poweroff --no-wall
+

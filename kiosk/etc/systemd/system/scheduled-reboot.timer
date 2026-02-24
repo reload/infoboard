@@ -1,0 +1,10 @@
+[Unit]
+Description=Runs reboot at 08:15 every day
+
+[Timer]
+OnCalendar=*-*-* 08:15:00
+Persistent=false
+
+[Install]
+WantedBy=timers.target
+

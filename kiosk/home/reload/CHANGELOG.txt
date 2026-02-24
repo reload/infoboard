@@ -1,0 +1,45 @@
+# Changelog
+
+## 2026-02-24: Kiosk hardening and cleanup
+
+### Bug fixes
+- Fixed Chromium not restarting after crash: added restart loop to
+  start_chromium.sh (exit 0 = clean shutdown, non-zero = restart after 5s)
+- Fixed display rotation not applied at boot: added wlr-randr retry loop
+  (up to 5 attempts) in start_chromium.sh
+- Fixed boot log timestamps being wrong (RTC loses time when smart plug
+  cuts power): enabled systemd-time-wait-sync.service and added
+  Wants=time-sync.target to log-boot.service
+- Fixed boot log never detecting scheduled-shutdown-then-poweron: updated
+  grep patterns in log-boot-reason.sh to match systemd 252+ message format
+  ("Finished" instead of "Started" for oneshot services)
+- Removed hdmi_enable_4kp60=1 from config.txt — TV now negotiates 1080p
+  natively instead of defaulting to 4K@30Hz which kanshi then had to override
+
+### Performance (freed ~213 MB RAM, eliminated swap usage)
+- Disabled system services not needed for kiosk: cups, cups-browsed,
+  ModemManager, bluetooth, hciuart, triggerhappy, udisks2, accounts-daemon
+- Masked user services: pulseaudio, gnome-keyring-daemon, gcr-ssh-agent
+- Removed desktop components from labwc autostart: pcmanfm (file manager
+  desktop), wf-panel-pi (panel), lwrespawn wrappers
+- Created empty ~/.config/lxsession/LXDE-pi/autostart to override LXDE
+  session defaults (lxpanel, pcmanfm, xscreensaver)
+
+### Cleanup
+- Deleted ~/core (73 MB core dump), ~/modetest.txt, ~/ydotool/,
+  ~/ydotool-install.sh, ~/.ydotool_socket
+- Added log truncation to start_chromium.sh (keeps last 500 lines)
+
+### Documentation
+- Updated README_RELOAD.txt to reflect kiosk-focused setup: correct script
+  filename, Samsung TV model, resolution, CEC commands, disabled services,
+  shutdown schedule (Mon-Fri not daily), reboot timer status, time-sync note
+- Added this changelog
+
+## 2026-02-18: Initial remote fixes
+
+### Setup
+- Added SSH config entry for rpi (reload@raspberrypi.local)
+- Installed cec-utils for HDMI-CEC TV control
+- Woke TV via CEC (cec-ctl --image-view-on + --active-source)
+- Applied display rotation and started Chromium manually

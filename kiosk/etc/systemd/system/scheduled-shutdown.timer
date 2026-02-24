@@ -1,0 +1,8 @@
+[Unit]
+Description=Runs shutdown at 16:25 every weekday
+
+[Timer]
+OnCalendar=Mon..Fri 16:25:00
+
+[Install]
+WantedBy=timers.target

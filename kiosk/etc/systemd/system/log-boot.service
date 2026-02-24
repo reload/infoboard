@@ -1,0 +1,15 @@
+[Unit]
+Description=Log every boot with best-effort reason
+DefaultDependencies=no
+# Filesystem needs to be writable; time needs to be sane.
+After=systemd-remount-fs.service time-sync.target
+Wants=time-sync.target
+Before=multi-user.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/log-boot-reason.sh
+
+[Install]
+WantedBy=multi-user.target
+
