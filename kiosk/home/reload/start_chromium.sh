@@ -11,19 +11,26 @@ fi
 echo "=== $(date) === Starting chromium" >> "$LOG"
 
 # Ensure display is set to portrait mode (1080p, rotated 270°).
-# Retry because the HDMI output may not be registered yet at boot.
-for i in 1 2 3 4 5; do
-  if wlr-randr --output HDMI-A-1 --mode 1920x1080@60.000 --transform 270 >> "$LOG" 2>&1; then
-    echo "wlr-randr: display configured on attempt $i" >> "$LOG"
-    break
-  fi
-  echo "wlr-randr: attempt $i failed, retrying in 5s..." >> "$LOG"
-  sleep 5
-done
+# Retry because the HDMI output may not be registered yet at boot, or may
+# be missing while the TV is off or re-negotiating HDMI.
+configure_display() {
+  for i in 1 2 3 4 5; do
+    if wlr-randr --output HDMI-A-1 --mode 1920x1080@60.000 --transform 270 >> "$LOG" 2>&1; then
+      echo "wlr-randr: display configured on attempt $i" >> "$LOG"
+      return 0
+    fi
+    echo "wlr-randr: attempt $i failed, retrying in 5s..." >> "$LOG"
+    sleep 5
+  done
+  return 1
+}
 
-# Run Chromium in a restart loop. If it crashes (non-zero exit),
-# wait briefly and relaunch. Exit cleanly only on status 0 (shutdown).
+# Run Chromium in a restart loop. Chromium also exits with status 0 when the
+# HDMI output disappears (TV off, input switch, hotplug), so restart on any
+# exit and only stop when the system is actually shutting down.
 while true; do
+  configure_display
+
   chromium-browser 'https://infoboard.reload.dk/index.php?0#mainboard' \
     --incognito \
     --kiosk \
@@ -36,10 +43,10 @@ while true; do
     >> "$LOG" 2>&1
 
   STATUS=$?
-  echo "Chromium exited with status $STATUS" >> "$LOG"
+  echo "=== $(date) === Chromium exited with status $STATUS" >> "$LOG"
 
-  # Exit 0 means clean shutdown (system poweroff/reboot) — don't restart
-  if [ "$STATUS" -eq 0 ]; then
+  if [ "$(systemctl is-system-running 2>/dev/null)" = "stopping" ]; then
+    echo "System is shutting down, not restarting Chromium" >> "$LOG"
     break
   fi
 

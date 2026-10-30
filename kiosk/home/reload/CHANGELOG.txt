@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-10-30: Kiosk survives HDMI hotplug
+
+### Bug fixes
+- Fixed blank TV after HDMI hotplug: Chromium exits with status 0 when the
+  output disappears (TV off, input switch), which the restart loop treated as
+  a shutdown. start_chromium.sh now restarts Chromium on any exit status and
+  only stops when the system is shutting down
+- Re-apply the 1080p portrait mode with wlr-randr before every Chromium
+  start, since a hotplug resets the output to the TV's preferred 4K@30Hz
+
 ## 2026-02-24: Kiosk hardening and cleanup
 
 ### Bug fixes

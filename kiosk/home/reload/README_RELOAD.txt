@@ -34,9 +34,12 @@ Script: `~/start_chromium.sh`
 Scriptet:
 1. Venter 15 sek. på at display-stacken er klar
 2. Trimmer logfilen til max 500 linjer
-3. Forsøger `wlr-randr` op til 5 gange (5 sek. interval)
-4. Kører Chromium i en restart-loop — genstarter efter 5 sek. ved crash,
-   stopper kun ved clean exit (status 0, dvs. system-shutdown/reboot)
+3. Kører Chromium i en restart-loop. Før hver start forsøges `wlr-randr`
+   op til 5 gange (5 sek. interval), så portrait-tilstanden genskabes.
+4. Genstarter Chromium efter 5 sek. uanset exit-status. Chromium afslutter
+   også med status 0, når HDMI-output forsvinder (TV slukket, input-skift,
+   hotplug), så loopet stopper kun når systemet lukker ned
+   (`systemctl is-system-running` = `stopping`)
 
 Log: `~/chromium_startup.log`
 
