@@ -4,6 +4,9 @@ infoboard
 A rotaterscript for our infoboards shown on the big screen tv on the
 wall
 
+Internal documentation is on
+[Confluence](https://reload.atlassian.net/wiki/x/AoBhF).
+
 ## File permissions
 
 In order for the admin script to save the configuration, the web
