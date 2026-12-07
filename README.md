@@ -17,3 +17,9 @@ config.yml file:
 ``` shell
 docker run -v $PWD/config.yml:/srv/config.yml infoboard:latest
 ```
+
+## Kiosk
+
+The `kiosk/` directory holds the configuration of the Raspberry Pi
+that shows the board on the TV, laid out by its path on the device.
+See `kiosk/home/reload/README_RELOAD.txt` for how it is set up.
