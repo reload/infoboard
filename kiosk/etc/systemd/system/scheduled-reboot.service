@@ -1,0 +1,7 @@
+[Unit]
+Description=Reboot the system at scheduled time
+
+[Service]
+Type=oneshot
+ExecStart=/sbin/reboot
+
